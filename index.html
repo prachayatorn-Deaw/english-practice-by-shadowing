@@ -1,0 +1,1923 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ShadowBot 100 — บอทฝึกพูดภาษาอังกฤษ Shadowing</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      color-scheme: light;
+    }
+    body {
+      font-family: 'Inter', 'Noto Sans Thai', sans-serif;
+      background: linear-gradient(160deg, #f8fafc 0%, #eef2ff 50%, #f0fdf4 100%);
+      min-height: 100vh;
+    }
+    @keyframes pulse-ring {
+      0% { transform: scale(0.95); opacity: 0.7; }
+      70% { transform: scale(1.22); opacity: 0; }
+      100% { transform: scale(1.22); opacity: 0; }
+    }
+    @keyframes wave-bar {
+      0%, 100% { height: 8px; }
+      50% { height: 28px; }
+    }
+    @keyframes pop-in {
+      0% { transform: scale(0.92); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .pulse-speaking::before {
+      content: '';
+      position: absolute;
+      inset: -6px;
+      border-radius: 9999px;
+      border: 3px solid #6366f1;
+      animation: pulse-ring 1.5s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+    }
+    .pulse-listening::before {
+      content: '';
+      position: absolute;
+      inset: -6px;
+      border-radius: 9999px;
+      border: 3px solid #10b981;
+      animation: pulse-ring 1.2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+    }
+    .wave-bar {
+      width: 4px;
+      border-radius: 9999px;
+      height: 8px;
+      transition: background-color 0.2s ease;
+    }
+    .animating .wave-bar:nth-child(1) { animation: wave-bar 0.8s ease-in-out infinite 0.0s; }
+    .animating .wave-bar:nth-child(2) { animation: wave-bar 0.8s ease-in-out infinite 0.15s; }
+    .animating .wave-bar:nth-child(3) { animation: wave-bar 0.8s ease-in-out infinite 0.3s; }
+    .animating .wave-bar:nth-child(4) { animation: wave-bar 0.8s ease-in-out infinite 0.45s; }
+    .animating .wave-bar:nth-child(5) { animation: wave-bar 0.8s ease-in-out infinite 0.2s; }
+    .pop-in {
+      animation: pop-in 0.28s ease-out forwards;
+    }
+    .word-chip {
+      display: inline-block;
+      padding: 2px 6px;
+      margin: 2px;
+      border-radius: 8px;
+      transition: all 0.2s ease;
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased">
+
+  <!-- Toast Container -->
+  <div id="toast" class="fixed top-4 right-4 z-50 hidden max-w-sm rounded-xl bg-slate-900 px-4 py-3 text-sm font-medium text-white shadow-lg transition-all"></div>
+
+  <!-- Main App Shell -->
+  <div class="mx-auto max-w-3xl px-4 py-5 sm:px-6 sm:py-8">
+
+    <!-- Header -->
+    <header class="mb-5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-indigo-600 text-white shadow-md shadow-indigo-200">
+          <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg font-extrabold tracking-tight text-slate-900 sm:text-xl">ShadowBot 100</h1>
+          <p class="text-xs text-slate-500 sm:text-sm">ฝึกพูดตามเทคนิค Shadowing 100 ประโยคใช้บ่อย</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="btnSoundToggle" type="button" title="เปิด/ปิดเสียงเอฟเฟกต์"
+          class="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 shadow-sm transition hover:bg-slate-50">
+          <svg id="iconSoundOn" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.636a9 9 0 010 12.728M16.463 8.288a5.25 5.25 0 010 7.424M6.75 8.25l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75z" />
+          </svg>
+          <svg id="iconSoundOff" class="hidden h-4 w-4 text-rose-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17.25 9.75L19.5 12m0 0l2.25 2.25M19.5 12l2.25-2.25M19.5 12l-2.25 2.25m-10.5-6l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75z" />
+          </svg>
+        </button>
+        <button id="btnSettings" type="button"
+          class="inline-flex h-9 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50">
+          <svg class="h-4 w-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6h9.75M10.5 6a1.5 1.5 0 11-3 0m3 0a1.5 1.5 0 10-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-3.75 0H7.5m9-6h3.75m-3.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-9.75 0h9.75" />
+          </svg>
+          ตั้งค่า
+        </button>
+        <button id="btnBrowseList" type="button"
+          class="inline-flex h-9 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50">
+          <svg class="h-4 w-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 6.75h12M8.25 12h12m-12 5.25h12M3.75 6.75h.007v.008H3.75V6.75zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zM3.75 12h.007v.008H3.75V12zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm-.375 5.25h.007v.008H3.75v-.008zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
+          </svg>
+          ดู 100 ประโยค
+        </button>
+      </div>
+    </header>
+
+    <!-- VIEW 1: Welcome / Start -->
+    <section id="viewWelcome" class="pop-in rounded-3xl border border-slate-200/80 bg-white/95 p-6 shadow-xl shadow-slate-200/50 sm:p-8">
+      <div class="mb-6 text-center">
+        <div class="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-violet-600 text-white shadow-lg shadow-indigo-200">
+          <svg class="h-10 w-10" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z" />
+          </svg>
+        </div>
+        <h2 class="mb-2 text-2xl font-extrabold text-slate-900 sm:text-3xl">พร้อมฝึกพูด Shadowing แล้วหรือยัง?</h2>
+        <p class="mx-auto max-w-lg text-sm leading-relaxed text-slate-600 sm:text-base">
+          บอทจะออกเสียงประโยคภาษาอังกฤษที่ใช้บ่อยที่สุดในชีวิตประจำวัน <strong class="font-semibold text-indigo-600">100 ประโยค</strong> ให้คุณพูดตามทีละประโยค
+        </p>
+      </div>
+
+      <div class="mb-6 grid gap-3 sm:grid-cols-3">
+        <div class="rounded-2xl border border-indigo-100 bg-indigo-50/60 p-4">
+          <div class="mb-1.5 text-lg font-bold text-indigo-700">1. บอทพูดนำ</div>
+          <p class="text-xs leading-relaxed text-slate-600">ฟังเสียงและจังหวะการออกเสียงภาษาอังกฤษพร้อมคำอ่านไทย</p>
+        </div>
+        <div class="rounded-2xl border border-emerald-100 bg-emerald-50/60 p-4">
+          <div class="mb-1.5 text-lg font-bold text-emerald-700">2. พูดตามได้ 3 ครั้ง</div>
+          <p class="text-xs leading-relaxed text-slate-600">พูดถูกเลื่อนไปประโยคถัดไปทันที ถ้าไม่ถูกฝึกซ้ำได้สูงสุด 3 ครั้ง</p>
+        </div>
+        <div class="rounded-2xl border border-amber-100 bg-amber-50/60 p-4">
+          <div class="mb-1.5 text-lg font-bold text-amber-700">3. สรุปประโยคที่พลาด</div>
+          <p class="text-xs leading-relaxed text-slate-600">ครบ 100 ประโยค สรุปรายการที่พลาดครบ 3 ครั้งเพื่อกลับมาฝึกซ้ำ</p>
+        </div>
+      </div>
+
+      <!-- Mic Compatibility Banner -->
+      <div id="audioTroubleshootBanner" class="mb-4 rounded-2xl border border-indigo-200 bg-indigo-50/70 p-3.5 text-xs text-indigo-900 sm:text-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="font-bold">เคล็ดลับเปิดเสียง:</span> ถ้าหน้าตัวอย่างนี้ไม่ออกเสียง ลองสลับโหมดเสียงเป็น <strong>เสียงออนไลน์</strong> หรือดาวน์โหลดไปเปิดในเบราว์เซอร์ (Chrome / Safari)
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btnQuickTestSound" type="button" class="rounded-xl bg-white px-3 py-1.5 text-xs font-bold text-indigo-700 border border-indigo-200 shadow-sm hover:bg-indigo-50">
+              🔊 ทดสอบเสียง
+            </button>
+            <button id="btnDownloadApp" type="button" class="rounded-xl bg-indigo-600 px-3 py-1.5 text-xs font-bold text-white shadow-sm hover:bg-indigo-700">
+              ดาวน์โหลดไฟล์ .html
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="micNotice" class="mb-6 hidden rounded-2xl border border-amber-200 bg-amber-50 p-3.5 text-xs text-amber-800 sm:text-sm">
+        <span class="font-semibold">หมายเหตุ:</span> เบราว์เซอร์นี้ไม่รองรับการรับเสียงไมโครโฟนโดยตรง (แนะนำใช้ Chrome / Edge / Safari เวอร์ชันล่าสุด) คุณยังสามารถใช้งานได้โดยพิมพ์คำตอบในโหมดสำรอง
+      </div>
+
+      <div id="resumeBanner" class="mb-5 hidden items-center justify-between gap-3 rounded-2xl border border-indigo-200 bg-indigo-50 px-4 py-3 text-sm">
+        <div class="text-indigo-900">
+          มีรอบที่ฝึกค้างไว้ถึงประโยคที่ <strong id="resumeIdxText">1</strong> / <span id="resumeTotalText">100</span>
+        </div>
+        <button id="btnResume" type="button"
+          class="shrink-0 rounded-xl bg-indigo-600 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-indigo-700">
+          ฝึกต่อจากที่ค้างไว้
+        </button>
+      </div>
+
+      <div class="flex flex-col items-center justify-center gap-3 sm:flex-row">
+        <button id="btnStartFull" type="button"
+          class="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-indigo-600 px-7 py-3.5 text-base font-bold text-white shadow-lg shadow-indigo-200 transition hover:bg-indigo-700 active:scale-[0.99] sm:w-auto">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.348a1.125 1.125 0 010 1.971l-11.54 6.347a1.125 1.125 0 01-1.667-.985V5.653z" />
+          </svg>
+          เริ่มฝึก 100 ประโยค
+        </button>
+      </div>
+    </section>
+
+    <!-- VIEW 2: Active Practice Session -->
+    <section id="viewPractice" class="hidden space-y-4">
+
+      <!-- Top Progress Bar Card -->
+      <div class="rounded-2xl border border-slate-200/80 bg-white/95 p-4 shadow-sm">
+        <div class="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+          <div class="flex items-center gap-2 font-semibold text-slate-700">
+            <span id="sessionModeBadge" class="rounded-lg bg-indigo-100 px-2.5 py-0.5 text-xs font-bold text-indigo-700">100 ประโยคหลัก</span>
+            <span id="progressText">ประโยคที่ 1 / 100</span>
+          </div>
+          <div class="flex items-center gap-3 text-xs font-semibold">
+            <span class="inline-flex items-center gap-1 text-emerald-600">
+              <span class="h-2 w-2 rounded-full bg-emerald-500"></span>
+              ผ่าน <span id="statPassed">0</span>
+            </span>
+            <span class="inline-flex items-center gap-1 text-rose-600">
+              <span class="h-2 w-2 rounded-full bg-rose-500"></span>
+              พลาดครบ 3 <span id="statFailed">0</span>
+            </span>
+            <button id="btnEndEarly" type="button" class="text-slate-500 underline decoration-slate-300 underline-offset-2 hover:text-indigo-600">
+              ดูสรุปผล
+            </button>
+          </div>
+        </div>
+        <div class="h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
+          <div id="progressBar" class="h-full rounded-full bg-gradient-to-r from-indigo-500 to-emerald-500 transition-all duration-300" style="width: 1%;"></div>
+        </div>
+      </div>
+
+      <!-- Main Bot & Sentence Card -->
+      <div class="pop-in rounded-3xl border border-slate-200/80 bg-white/95 p-5 shadow-xl shadow-slate-200/50 sm:p-7">
+
+        <!-- Category + Attempt Counter Row -->
+        <div class="mb-5 flex flex-wrap items-center justify-between gap-2">
+          <span id="sentenceCategory" class="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">หมวด: ทักทายและเริ่มสนทนา</span>
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-medium text-slate-500">โอกาสพูดซ้ำ:</span>
+            <div id="attemptDots" class="flex items-center gap-1.5">
+              <span class="h-3 w-3 rounded-full bg-indigo-500 ring-2 ring-indigo-100"></span>
+              <span class="h-3 w-3 rounded-full bg-slate-200"></span>
+              <span class="h-3 w-3 rounded-full bg-slate-200"></span>
+            </div>
+            <span id="attemptLabel" class="text-xs font-bold text-indigo-700">ครั้งที่ 1 / 3</span>
+          </div>
+        </div>
+
+        <!-- Bot Avatar & Live Status -->
+        <div class="mb-5 flex flex-col items-center justify-center">
+          <div id="botOrb" class="relative mb-3 flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-violet-600 text-white shadow-lg shadow-indigo-200 transition-all duration-300">
+            <div id="waveContainer" class="flex items-center gap-1">
+              <span class="wave-bar bg-white"></span>
+              <span class="wave-bar bg-white"></span>
+              <span class="wave-bar bg-white"></span>
+              <span class="wave-bar bg-white"></span>
+              <span class="wave-bar bg-white"></span>
+            </div>
+          </div>
+          <div id="botStatusText" class="rounded-full bg-indigo-50 px-3.5 py-1 text-xs font-bold text-indigo-700 sm:text-sm">
+            เตรียมพร้อม...
+          </div>
+        </div>
+
+        <!-- Target Sentence Display -->
+        <div class="mb-5 rounded-2xl border border-slate-100 bg-slate-50/80 px-4 py-6 text-center sm:px-6">
+          <div id="sentenceNumber" class="mb-1 text-xs font-bold tracking-wider text-indigo-500 uppercase">SENTENCE #1</div>
+          <div id="sentenceEn" class="mb-3 text-2xl font-extrabold leading-snug text-slate-900 sm:text-3xl">
+            How are you doing today?
+          </div>
+          <div id="sentencePhonetic" class="mb-1.5 text-sm font-medium text-indigo-600 sm:text-base">
+            ฮาว อาร์ ยู ดูอิง ทูเดย์
+          </div>
+          <div id="sentenceTh" class="text-sm text-slate-500 sm:text-base">
+            วันนี้คุณเป็นอย่างไรบ้าง?
+          </div>
+        </div>
+
+        <!-- Feedback & Word Match Area -->
+        <div id="feedbackBox" class="mb-5 hidden rounded-2xl border p-4 text-sm transition-all">
+          <div class="mb-1.5 flex items-center justify-between gap-2">
+            <span id="feedbackTitle" class="font-bold"></span>
+            <span id="feedbackScore" class="rounded-lg px-2 py-0.5 text-xs font-bold"></span>
+          </div>
+          <div class="mb-2 text-xs text-slate-500">
+            สิ่งที่บอทได้ยิน: <span id="heardText" class="font-semibold text-slate-800"></span>
+          </div>
+          <div id="wordDiff" class="flex flex-wrap justify-start gap-0.5 text-sm font-medium"></div>
+        </div>
+
+        <!-- Primary Controls -->
+        <div class="mb-4 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+          <button id="btnListenBot" type="button"
+            class="inline-flex items-center justify-center gap-2 rounded-2xl border border-indigo-200 bg-indigo-50 px-4 py-3 text-sm font-bold text-indigo-700 transition hover:bg-indigo-100 active:scale-[0.98]">
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.636a9 9 0 010 12.728M16.463 8.288a5.25 5.25 0 010 7.424M6.75 8.25l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75z" />
+            </svg>
+            ให้บอทพูดนำ
+          </button>
+
+          <button id="btnSpeakUser" type="button"
+            class="inline-flex items-center justify-center gap-2 rounded-2xl bg-emerald-600 px-4 py-3 text-sm font-bold text-white shadow-md shadow-emerald-200 transition hover:bg-emerald-700 active:scale-[0.98]">
+            <svg id="iconMic" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z" />
+            </svg>
+            <span id="btnSpeakUserLabel">กดพูดตาม</span>
+          </button>
+
+          <button id="btnSkip" type="button"
+            class="inline-flex items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 active:scale-[0.98]">
+            ข้ามประโยคนี้
+            <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Speed & Auto-Flow Quick Row -->
+        <div class="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-slate-50 px-4 py-2.5 text-xs">
+          <div class="flex items-center gap-2">
+            <span class="font-semibold text-slate-600">ความเร็วเสียง:</span>
+            <div class="flex items-center gap-1" id="speedPills">
+              <button type="button" data-rate="0.7" class="speed-pill rounded-lg px-2 py-1 font-semibold text-slate-600 hover:bg-white">0.7x</button>
+              <button type="button" data-rate="0.85" class="speed-pill rounded-lg px-2 py-1 font-semibold text-slate-600 hover:bg-white">0.85x</button>
+              <button type="button" data-rate="1" class="speed-pill rounded-lg bg-indigo-600 px-2 py-1 font-semibold text-white">1.0x</button>
+              <button type="button" data-rate="1.15" class="speed-pill rounded-lg px-2 py-1 font-semibold text-slate-600 hover:bg-white">1.15x</button>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="font-semibold text-slate-600">โหมดเสียง:</span>
+            <select id="selAudioEngineQuick" class="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs font-semibold text-slate-700 focus:border-indigo-500 focus:outline-none">
+              <option value="auto">อัตโนมัติ</option>
+              <option value="online">เสียงออนไลน์ (MP3)</option>
+              <option value="local">เสียงเครื่อง</option>
+            </select>
+          </div>
+          <label class="inline-flex cursor-pointer items-center gap-2 font-semibold text-slate-600">
+            <input id="chkAutoFlow" type="checkbox" checked class="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+            เปิดไมค์อัตโนมัติหลังบอทพูดจบ
+          </label>
+        </div>
+
+        <!-- Fallback Text Input (For testing or browsers without mic) -->
+        <div class="border-t border-slate-100 pt-4">
+          <form id="manualForm" class="flex flex-col gap-2 sm:flex-row">
+            <input id="manualInput" type="text" placeholder="หรือพิมพ์ประโยคภาษาอังกฤษเพื่อทดสอบระบบตรวจ..."
+              class="flex-1 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-800 placeholder-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100" />
+            <button type="submit"
+              class="rounded-xl bg-slate-800 px-4 py-2.5 text-xs font-bold text-white transition hover:bg-slate-900">
+              ส่งคำตอบตรวจ
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Compact Upcoming Queue Preview -->
+      <div class="flex items-center justify-between rounded-2xl border border-slate-200/70 bg-white/80 px-4 py-3 text-xs text-slate-500">
+        <span>ประโยคถัดไป: <strong id="nextPreviewText" class="text-slate-700">-</strong></span>
+        <button id="btnResetSession" type="button" class="font-semibold text-rose-600 hover:underline">เริ่มใหม่</button>
+      </div>
+    </section>
+
+    <!-- VIEW 3: Final Summary Screen -->
+    <section id="viewSummary" class="hidden pop-in space-y-5">
+      <div class="rounded-3xl border border-slate-200/80 bg-white/95 p-6 shadow-xl shadow-slate-200/50 sm:p-8">
+        <div class="mb-6 text-center">
+          <div class="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-lg shadow-emerald-200">
+            <svg class="h-9 w-9" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+          <h2 id="summaryHeadline" class="text-2xl font-extrabold text-slate-900 sm:text-3xl">สรุปผลการฝึก Shadowing</h2>
+          <p id="summarySubtext" class="mt-1 text-sm text-slate-500">เยี่ยมมาก! มาดูว่ามีประโยคไหนที่ควรกลับไปฝึกเพิ่มบ้าง</p>
+        </div>
+
+        <div class="mb-6 grid grid-cols-3 gap-3 text-center">
+          <div class="rounded-2xl border border-emerald-100 bg-emerald-50 p-4">
+            <div id="sumPassed" class="text-2xl font-extrabold text-emerald-700 sm:text-3xl">0</div>
+            <div class="mt-0.5 text-xs font-semibold text-emerald-800">พูดถูกผ่าน</div>
+          </div>
+          <div class="rounded-2xl border border-rose-100 bg-rose-50 p-4">
+            <div id="sumFailed3x" class="text-2xl font-extrabold text-rose-700 sm:text-3xl">0</div>
+            <div class="mt-0.5 text-xs font-semibold text-rose-800">ไม่ถูกครบ 3 ครั้ง</div>
+          </div>
+          <div class="rounded-2xl border border-indigo-100 bg-indigo-50 p-4">
+            <div id="sumAccuracy" class="text-2xl font-extrabold text-indigo-700 sm:text-3xl">0%</div>
+            <div class="mt-0.5 text-xs font-semibold text-indigo-800">อัตราการผ่าน</div>
+          </div>
+        </div>
+
+        <!-- Failed 3x List -->
+        <div class="mb-6">
+          <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-base font-bold text-slate-900">
+              ประโยคที่พูดไม่ถูก 3 ครั้ง (ต้องเลื่อนผ่าน)
+            </h3>
+            <button id="btnCopySummary" type="button"
+              class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+              คัดลอกรายการไว้ทบทวน
+            </button>
+          </div>
+          <div id="failedListContainer" class="max-h-96 space-y-2.5 overflow-y-auto pr-1"></div>
+        </div>
+
+        <!-- Summary Action Buttons -->
+        <div class="flex flex-col gap-3 sm:flex-row">
+          <button id="btnRetryFailed" type="button"
+            class="inline-flex flex-1 items-center justify-center gap-2 rounded-2xl bg-rose-600 px-5 py-3.5 text-sm font-bold text-white shadow-md shadow-rose-200 transition hover:bg-rose-700">
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+            </svg>
+            ฝึกเฉพาะประโยคที่พลาดอีกครั้ง
+          </button>
+          <button id="btnRestartAll" type="button"
+            class="inline-flex flex-1 items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-5 py-3.5 text-sm font-bold text-slate-700 transition hover:bg-slate-50">
+            เริ่มฝึก 100 ประโยคใหม่ทั้งหมด
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="modalSettings" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm">
+    <div class="pop-in w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl">
+      <div class="mb-4 flex items-center justify-between">
+        <h3 class="text-lg font-extrabold text-slate-900">ตั้งค่าการฝึก</h3>
+        <button id="btnCloseSettings" type="button" class="rounded-xl p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="space-y-4 text-sm">
+        <div>
+          <label class="mb-1.5 block font-semibold text-slate-700">เกณฑ์ความแม่นยำในการผ่าน</label>
+          <select id="selThreshold" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm focus:border-indigo-500 focus:outline-none">
+            <option value="0.6">ผ่อนปรน (60% ขึ้นไป — เหมาะกับมือใหม่)</option>
+            <option value="0.75" selected>มาตรฐาน (75% ขึ้นไป — แนะนำ)</option>
+            <option value="0.9">เข้มงวด (90% ขึ้นไป — ต้องเป๊ะมาก)</option>
+          </select>
+        </div>
+        <div>
+          <label class="mb-1.5 block font-semibold text-slate-700">แหล่งเสียงบอท (แก้ปัญหาเสียงไม่ออก)</label>
+          <select id="selAudioEngine" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm focus:border-indigo-500 focus:outline-none">
+            <option value="auto">อัตโนมัติ (แนะนำ — สลับไปเสียงออนไลน์ถ้าเสียงเครื่องเงียบ)</option>
+            <option value="online">เสียงออนไลน์ (MP3 — แนะนำสำหรับมือถือ/Preview)</option>
+            <option value="local">เสียงเครื่อง (SpeechSynthesis)</option>
+          </select>
+        </div>
+        <div>
+          <label class="mb-1.5 block font-semibold text-slate-700">เสียงภาษาอังกฤษของเครื่อง</label>
+          <select id="selVoice" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm focus:border-indigo-500 focus:outline-none">
+            <option value="">ค่าเริ่มต้น (English)</option>
+          </select>
+        </div>
+        <button id="btnDownloadFromSettings" type="button" class="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100">
+          ดาวน์โหลดไฟล์ .html ไปเปิดใน Chrome / Safari
+        </button>
+        <label class="flex cursor-pointer items-center justify-between rounded-xl border border-slate-100 bg-slate-50 px-3.5 py-2.5">
+          <span class="font-medium text-slate-700">แสดงคำอ่านภาษาไทย</span>
+          <input id="chkShowPhonetic" type="checkbox" checked class="h-4 w-4 rounded border-slate-300 text-indigo-600" />
+        </label>
+        <label class="flex cursor-pointer items-center justify-between rounded-xl border border-slate-100 bg-slate-50 px-3.5 py-2.5">
+          <span class="font-medium text-slate-700">แสดงคำแปลภาษาไทย</span>
+          <input id="chkShowThai" type="checkbox" checked class="h-4 w-4 rounded border-slate-300 text-indigo-600" />
+        </label>
+        <div class="pt-1">
+          <button id="btnTestVoice" type="button" class="w-full rounded-xl border border-indigo-200 bg-indigo-50 py-2.5 text-xs font-bold text-indigo-700 hover:bg-indigo-100">
+            ทดสอบเสียงบอท
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Browse 100 Sentences Modal -->
+  <div id="modalList" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm">
+    <div class="pop-in flex max-h-[85vh] w-full max-w-2xl flex-col rounded-3xl bg-white shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-100 px-6 py-4">
+        <div>
+          <h3 class="text-lg font-extrabold text-slate-900">ประโยคที่ใช้บ่อยทั้ง 100 ประโยค</h3>
+          <p class="text-xs text-slate-500">คลิกที่ประโยคเพื่อกระโดดไปฝึกประโยคนั้น หรือกดฟังเสียง</p>
+        </div>
+        <button id="btnCloseList" type="button" class="rounded-xl p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="flex flex-wrap gap-2 border-b border-slate-100 px-6 py-3">
+        <input id="searchSentence" type="text" placeholder="ค้นหาประโยคอังกฤษ หรือคำแปลไทย..."
+          class="flex-1 rounded-xl border border-slate-200 px-3 py-2 text-xs focus:border-indigo-500 focus:outline-none sm:text-sm" />
+        <select id="filterCategory" class="rounded-xl border border-slate-200 px-3 py-2 text-xs focus:border-indigo-500 focus:outline-none sm:text-sm">
+          <option value="all">ทุกหมวดหมู่</option>
+        </select>
+      </div>
+      <div id="allSentencesContainer" class="flex-1 space-y-2 overflow-y-auto px-6 py-4"></div>
+    </div>
+  </div>
+
+  <!-- Confirm Reset Modal -->
+  <div id="modalConfirm" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm">
+    <div class="pop-in w-full max-w-sm rounded-3xl bg-white p-6 text-center shadow-2xl">
+      <h3 class="mb-2 text-lg font-extrabold text-slate-900">ต้องการเริ่มใหม่ทั้งหมดใช่ไหม?</h3>
+      <p class="mb-5 text-sm text-slate-500">ความคืบหน้าและรายการที่บันทึกในรอบนี้จะถูกล้างออก</p>
+      <div class="flex gap-2.5">
+        <button id="btnConfirmCancel" type="button" class="flex-1 rounded-xl border border-slate-200 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">ยกเลิก</button>
+        <button id="btnConfirmOk" type="button" class="flex-1 rounded-xl bg-rose-600 py-2.5 text-sm font-bold text-white hover:bg-rose-700">เริ่มใหม่เลย</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================
+    // 100 Most Common Daily-Life English Sentences
+    // =========================================================
+    const SENTENCES = [
+      // 1-15: Greetings & Small Talk
+      { id: 1, en: "How are you doing today?", ph: "ฮาว อาร์ ยู ดูอิง ทูเดย์", th: "วันนี้คุณเป็นอย่างไรบ้าง?", cat: "ทักทายและเริ่มสนทนา" },
+      { id: 2, en: "Nice to meet you.", ph: "ไนซ์ ทู มีท ยู", th: "ยินดีที่ได้รู้จัก", cat: "ทักทายและเริ่มสนทนา" },
+      { id: 3, en: "Long time no see.", ph: "ลอง ไทม์ โน ซี", th: "ไม่ได้เจอกันนานเลยนะ", cat: "ทักทายและเริ่มสนทนา" },
+      { id: 4, en: "What have you been up to?", ph: "วอท แฮฟ ยู บีน อัพ ทู", th: "ช่วงนี้ทำอะไรอยู่บ้าง?", cat: "ทักทายและเริ่มสนทนา" },
+      { id: 5, en: "I'm doing great, thanks for asking.", ph: "ไอม์ ดูอิง เกรท แธงค์ส ฟอร์ แอสกิง", th: "สบายดีมาก ขอบคุณที่ถามนะ", cat: "ทักทายและเริ่มสนทนา" },
+      { id: 6, en: "What's going on?", ph: "วอทส์ โกอิง ออน", th: "มีอะไรเกิดขึ้นหรือเปล่า / เป็นไงบ้าง", cat: "ทักทายและเริ่มสนทนา" },
+      { id: 7, en: "How was your weekend?", ph: "ฮาว วอส ยัวร์ วีคเอนด์", th: "วันหยุดสุดสัปดาห์ของคุณเป็นยังไงบ้าง?", cat: "ทักทายและเริ่มสนทนา" },
+      { id: 8, en: "I'm just getting by.", ph: "ไอม์ จัสท์ เกททิง บาย", th: "ก็พอไปได้เรื่อยๆ", cat: "ทักทายและเริ่มสนทนา" },
+      { id: 9, en: "Have a great day ahead.", ph: "แฮฟ อะ เกรท เดย์ อะเฮด", th: "ขอให้วันนี้เป็นวันที่ดีนะ", cat: "ทักทายและเริ่มสนทนา" },
+      { id: 10, en: "It's been a busy week.", ph: "อิทส์ บีน อะ บิซี วีค", th: "สัปดาห์นี้ยุ่งมากเลย", cat: "ทักทายและเริ่มสนทนา" },
+      { id: 11, en: "How's your family?", ph: "ฮาวส์ ยัวร์ แฟมิลี", th: "ครอบครัวของคุณสบายดีไหม?", cat: "ทักทายและเริ่มสนทนา" },
+      { id: 12, en: "Good to see you again.", ph: "กูด ทู ซี ยู อะเกน", th: "ดีใจที่ได้เจอคุณอีกครั้ง", cat: "ทักทายและเริ่มสนทนา" },
+      { id: 13, en: "Where are you from?", ph: "แวร์ อาร์ ยู ฟรอม", th: "คุณมาจากที่ไหน?", cat: "ทักทายและเริ่มสนทนา" },
+      { id: 14, en: "What do you do for a living?", ph: "วอท ดู ยู ดู ฟอร์ อะ ลิฟวิง", th: "คุณทำงานอะไร?", cat: "ทักทายและเริ่มสนทนา" },
+      { id: 15, en: "The weather is really nice today.", ph: "เดอะ เวเธอร์ อิส เรียลลี ไนซ์ ทูเดย์", th: "วันนี้อากาศดีจริงๆ", cat: "ทักทายและเริ่มสนทนา" },
+
+      // 16-30: Everyday Requests & Responses
+      { id: 16, en: "Could you please repeat that?", ph: "คูด ยู พลีส รีพีท แดท", th: "ช่วยพูดซ้ำอีกครั้งได้ไหมครับ/คะ?", cat: "การขอร้องและการตอบรับ" },
+      { id: 17, en: "Sorry, I didn't catch that.", ph: "ซอร์รี ไอ ดิดนท์ แคทช์ แดท", th: "ขอโทษนะ เมื่อกี้ฉันฟังไม่ทัน", cat: "การขอร้องและการตอบรับ" },
+      { id: 18, en: "Could you speak a little slower?", ph: "คูด ยู สปีค อะ ลิทเทิล สโลเวอร์", th: "ช่วยพูดช้าลงหน่อยได้ไหม?", cat: "การขอร้องและการตอบรับ" },
+      { id: 19, en: "Can you do me a favor?", ph: "แคน ยู ดู มี อะ เฟเวอร์", th: "ช่วยอะไรฉันหน่อยได้ไหม?", cat: "การขอร้องและการตอบรับ" },
+      { id: 20, en: "I really appreciate your help.", ph: "ไอ เรียลลี แอพพรีชิเอท ยัวร์ เฮลป์", th: "ฉันซาบซึ้งในความช่วยเหลือของคุณมาก", cat: "การขอร้องและการตอบรับ" },
+      { id: 21, en: "No problem at all.", ph: "โน พรอบเบลม แอท ออล", th: "ไม่มีปัญหาเลยสักนิด", cat: "การขอร้องและการตอบรับ" },
+      { id: 22, en: "Excuse me, may I ask a question?", ph: "เอ็กซ์คิวส์ มี เมย์ ไอ แอสค์ อะ เควสชัน", th: "ขอโทษนะครับ/คะ ขออนุญาตถามคำถามหน่อยได้ไหม?", cat: "การขอร้องและการตอบรับ" },
+      { id: 23, en: "Just a moment, please.", ph: "จัสท์ อะ โมเมนท์ พลีส", th: "รอสักครู่นะครับ/คะ", cat: "การขอร้องและการตอบรับ" },
+      { id: 24, en: "Thank you so much for waiting.", ph: "แธงค์ ยู โซ มัช ฟอร์ เวททิง", th: "ขอบคุณมากที่รอนะ", cat: "การขอร้องและการตอบรับ" },
+      { id: 25, en: "That's very kind of you.", ph: "แดทส์ เวรี ไคนด์ ออฟ ยู", th: "คุณใจดีมากเลย", cat: "การขอร้องและการตอบรับ" },
+      { id: 26, en: "Don't worry about it.", ph: "โดนท์ วอร์รี อะเบาท์ อิท", th: "ไม่ต้องกังวลไปหรอก", cat: "การขอร้องและการตอบรับ" },
+      { id: 27, en: "Never mind, it's okay.", ph: "เนเวอร์ ไมนด์ อิทส์ โอเค", th: "ช่างเถอะ ไม่เป็นไร", cat: "การขอร้องและการตอบรับ" },
+      { id: 28, en: "I'm sorry to bother you.", ph: "ไอม์ ซอร์รี ทู บอเธอร์ ยู", th: "ขอโทษที่รบกวนนะ", cat: "การขอร้องและการตอบรับ" },
+      { id: 29, en: "Let me know if you need anything.", ph: "เลท มี โนว์ อิฟ ยู นีด เอนีธิง", th: "บอกฉันได้เลยนะถ้าต้องการอะไร", cat: "การขอร้องและการตอบรับ" },
+      { id: 30, en: "Sure, I'd be happy to help.", ph: "ชัวร์ ไอด์ บี แฮปปี ทู เฮลป์", th: "ได้เลย ฉันยินดีช่วยมาก", cat: "การขอร้องและการตอบรับ" },
+
+      // 31-45: Shopping & Dining
+      { id: 31, en: "How much does this cost?", ph: "ฮาว มัช ดัส ดิส คอสท์", th: "อันนี้ราคาเท่าไหร่?", cat: "ช้อปปิ้งและร้านอาหาร" },
+      { id: 32, en: "I'm just looking around, thank you.", ph: "ไอม์ จัสท์ ลุคกิง อะราวด์ แธงค์ ยู", th: "ฉันแค่เดินดูเฉยๆ ขอบคุณครับ/ค่ะ", cat: "ช้อปปิ้งและร้านอาหาร" },
+      { id: 33, en: "Do you take credit cards?", ph: "ดู ยู เทค เครดิต คาร์ดส์", th: "ที่นี่รับบัตรเครดิตไหม?", cat: "ช้อปปิ้งและร้านอาหาร" },
+      { id: 34, en: "Can I get this in a smaller size?", ph: "แคน ไอ เกท ดิส อิน อะ สมอลเลอร์ ไซส์", th: "มีไซส์เล็กกว่านี้ไหม?", cat: "ช้อปปิ้งและร้านอาหาร" },
+      { id: 35, en: "Where is the fitting room?", ph: "แวร์ อิส เดอะ ฟิททิง รูม", th: "ห้องลองเสื้ออยู่ที่ไหน?", cat: "ช้อปปิ้งและร้านอาหาร" },
+      { id: 36, en: "Could I see the menu, please?", ph: "คูด ไอ ซี เดอะ เมนู พลีส", th: "ขอดูเมนูหน่อยได้ไหม?", cat: "ช้อปปิ้งและร้านอาหาร" },
+      { id: 37, en: "A table for two, please.", ph: "อะ เทเบิล ฟอร์ ทู พลีส", th: "ขอโต๊ะสำหรับสองท่านครับ/ค่ะ", cat: "ช้อปปิ้งและร้านอาหาร" },
+      { id: 38, en: "I'd like to order now.", ph: "ไอด์ ไลค์ ทู ออร์เดอร์ นาว", th: "ฉันพร้อมสั่งอาหารแล้ว", cat: "ช้อปปิ้งและร้านอาหาร" },
+      { id: 39, en: "Could I have a glass of water?", ph: "คูด ไอ แฮฟ อะ กลาส ออฟ วอเทอร์", th: "ขอน้ำเปล่าแก้วหนึ่งได้ไหม?", cat: "ช้อปปิ้งและร้านอาหาร" },
+      { id: 40, en: "Can we get the check, please?", ph: "แคน วี เกท เดอะ เชค พลีส", th: "ช่วยเช็คบิลด้วยครับ/ค่ะ", cat: "ช้อปปิ้งและร้านอาหาร" },
+      { id: 41, en: "The food is really delicious.", ph: "เดอะ ฟูด อิส เรียลลี ดิลิเชียส", th: "อาหารอร่อยมากจริงๆ", cat: "ช้อปปิ้งและร้านอาหาร" },
+      { id: 42, en: "I'd like it to go, please.", ph: "ไอด์ ไลค์ อิท ทู โก พลีส", th: "ขอห่อกลับบ้านครับ/ค่ะ", cat: "ช้อปปิ้งและร้านอาหาร" },
+      { id: 43, en: "What do you recommend?", ph: "วอท ดู ยู เรคคอมเมนด์", th: "คุณแนะนำเมนูไหนดี?", cat: "ช้อปปิ้งและร้านอาหาร" },
+      { id: 44, en: "Keep the change.", ph: "คีพ เดอะ เชนจ์", th: "ไม่ต้องทอนครับ/ค่ะ", cat: "ช้อปปิ้งและร้านอาหาร" },
+      { id: 45, en: "Do you have a receipt for this?", ph: "ดู ยู แฮฟ อะ รีซีท ฟอร์ ดิส", th: "มีใบเสร็จสำหรับรายการนี้ไหม?", cat: "ช้อปปิ้งและร้านอาหาร" },
+
+      // 46-60: Work & Daily Schedule
+      { id: 46, en: "Let's schedule a meeting for tomorrow.", ph: "เลทส์ สเคดจูล อะ มีททิง ฟอร์ ทูมอร์โรว์", th: "เรานัดประชุมกันพรุ่งนี้ดีไหม", cat: "การทำงานและตารางเวลา" },
+      { id: 47, en: "I'll get back to you soon.", ph: "ไอล์ เกท แบค ทู ยู ซูน", th: "เดี๋ยวฉันรีบติดต่อกลับไปนะ", cat: "การทำงานและตารางเวลา" },
+      { id: 48, en: "What time are you free?", ph: "วอท ไทม์ อาร์ ยู ฟรี", th: "คุณว่างกี่โมง?", cat: "การทำงานและตารางเวลา" },
+      { id: 49, en: "I'm running a little late.", ph: "ไอม์ รันนิง อะ ลิทเทิล เลท", th: "ฉันน่าจะไปสายนิดหน่อยนะ", cat: "การทำงานและตารางเวลา" },
+      { id: 50, en: "Let's call it a day.", ph: "เลทส์ คอล อิท อะ เดย์", th: "วันนี้พอแค่นี้ก่อนแล้วกัน", cat: "การทำงานและตารางเวลา" },
+      { id: 51, en: "I have a tight deadline.", ph: "ไอ แฮฟ อะ ไทท์ เดดไลน์", th: "ฉันมีเดดไลน์ที่กระชั้นมาก", cat: "การทำงานและตารางเวลา" },
+      { id: 52, en: "Could you send me an email?", ph: "คูด ยู เซนด์ มี แอน อีเมล", th: "ช่วยส่งอีเมลมาให้ฉันหน่อยได้ไหม?", cat: "การทำงานและตารางเวลา" },
+      { id: 53, en: "I'm working from home today.", ph: "ไอม์ เวิร์กกิง ฟรอม โฮม ทูเดย์", th: "วันนี้ฉันทำงานที่บ้าน", cat: "การทำงานและตารางเวลา" },
+      { id: 54, en: "Let's keep in touch.", ph: "เลทส์ คีพ อิน ทัช", th: "ติดต่อกันไว้เรื่อยๆ นะ", cat: "การทำงานและตารางเวลา" },
+      { id: 55, en: "That sounds like a good plan.", ph: "แดท ซาวด์ส ไลค์ อะ กูด แพลน", th: "ฟังดูเป็นแผนที่ดีเลย", cat: "การทำงานและตารางเวลา" },
+      { id: 56, en: "I need to take a short break.", ph: "ไอ นีด ทู เทค อะ ชอร์ท เบรค", th: "ฉันต้องขอพักเบรกสั้นๆ หน่อย", cat: "การทำงานและตารางเวลา" },
+      { id: 57, en: "Can we reschedule for next week?", ph: "แคน วี รีสเคดจูล ฟอร์ เน็กซ์ วีค", th: "เราเลื่อนนัดไปสัปดาห์หน้าได้ไหม?", cat: "การทำงานและตารางเวลา" },
+      { id: 58, en: "Please double-check this report.", ph: "พลีส ดับเบิล เชค ดิส รีพอร์ท", th: "ช่วยตรวจสอบรายงานนี้อีกครั้งนะ", cat: "การทำงานและตารางเวลา" },
+      { id: 59, en: "I'm almost finished with this.", ph: "ไอม์ ออลโมสท์ ฟินิชท์ วิธ ดิส", th: "ฉันใกล้จะทำอันนี้เสร็จแล้ว", cat: "การทำงานและตารางเวลา" },
+      { id: 60, en: "Thanks for your hard work.", ph: "แธงค์ส ฟอร์ ยัวร์ ฮาร์ด เวิร์ค", th: "ขอบคุณที่ทุ่มเททำงานหนักนะ", cat: "การทำงานและตารางเวลา" },
+
+      // 61-75: Directions & Travel
+      { id: 61, en: "Excuse me, where is the nearest station?", ph: "เอ็กซ์คิวส์ มี แวร์ อิส เดอะ เนียเรสท์ สเตชัน", th: "ขอโทษนะครับ/คะ สถานีที่ใกล้ที่สุดอยู่ที่ไหน?", cat: "การเดินทางและบอกทาง" },
+      { id: 62, en: "How long does it take to get there?", ph: "ฮาว ลอง ดัส อิท เทค ทู เกท แดร์", th: "ต้องใช้เวลาเดินทางไปที่นั่นนานเท่าไหร่?", cat: "การเดินทางและบอกทาง" },
+      { id: 63, en: "Go straight and turn left.", ph: "โก สเตรท แอนด์ เทิร์น เลฟท์", th: "เดินตรงไปแล้วเลี้ยวซ้าย", cat: "การเดินทางและบอกทาง" },
+      { id: 64, en: "It's right around the corner.", ph: "อิทส์ ไรท์ อะราวด์ เดอะ คอร์เนอร์", th: "มันอยู่ตรงหัวมุมถัดไปนี่เอง", cat: "การเดินทางและบอกทาง" },
+      { id: 65, en: "I think I'm lost.", ph: "ไอ ธิงค์ ไอม์ ลอสท์", th: "ฉันคิดว่าฉันหลงทางแล้วล่ะ", cat: "การเดินทางและบอกทาง" },
+      { id: 66, en: "Where can I catch a taxi?", ph: "แวร์ แคน ไอ แคทช์ อะ แท็กซี", th: "ฉันจะขึ้นแท็กซี่ได้ที่ไหน?", cat: "การเดินทางและบอกทาง" },
+      { id: 67, en: "Is it within walking distance?", ph: "อิส อิท วิธอิน วอล์กกิง ดิสแทนซ์", th: "มันอยู่ในระยะที่เดินไปถึงได้ไหม?", cat: "การเดินทางและบอกทาง" },
+      { id: 68, en: "What time does the flight board?", ph: "วอท ไทม์ ดัส เดอะ ไฟลท์ บอร์ด", th: "เที่ยวบินจะเรียกขึ้นเครื่องกี่โมง?", cat: "การเดินทางและบอกทาง" },
+      { id: 69, en: "I'd like to check in, please.", ph: "ไอด์ ไลค์ ทู เชค อิน พลีส", th: "ฉันต้องการเช็กอินครับ/ค่ะ", cat: "การเดินทางและบอกทาง" },
+      { id: 70, en: "Where is the baggage claim?", ph: "แวร์ อิส เดอะ แบกเกจ เคลม", th: "จุดรับกระเป๋าเดินทางอยู่ที่ไหน?", cat: "การเดินทางและบอกทาง" },
+      { id: 71, en: "What's the Wi-Fi password?", ph: "วอทส์ เดอะ ไวไฟ พาสเวิร์ด", th: "รหัสผ่านไวไฟคืออะไร?", cat: "การเดินทางและบอกทาง" },
+      { id: 72, en: "Could you take a photo for me?", ph: "คูด ยู เทค อะ โฟโต ฟอร์ มี", th: "ช่วยถ่ายรูปให้ฉันหน่อยได้ไหม?", cat: "การเดินทางและบอกทาง" },
+      { id: 73, en: "Let me show you on the map.", ph: "เลท มี โชว์ ยู ออน เดอะ แมพ", th: "เดี๋ยวฉันเปิดให้ดูในแผนที่นะ", cat: "การเดินทางและบอกทาง" },
+      { id: 74, en: "We should head back soon.", ph: "วี ชูด เฮด แบค ซูน", th: "เราควรรีบกลับกันได้แล้วนะ", cat: "การเดินทางและบอกทาง" },
+      { id: 75, en: "Have a safe trip home.", ph: "แฮฟ อะ เซฟ ทริป โฮม", th: "เดินทางกลับบ้านโดยสวัสดิภาพนะ", cat: "การเดินทางและบอกทาง" },
+
+      // 76-90: Opinions, Feelings & Reactions
+      { id: 76, en: "I totally agree with you.", ph: "ไอ โททัลลี อะกรี วิธ ยู", th: "ฉันเห็นด้วยกับคุณเต็มที่เลย", cat: "ความคิดเห็นและความรู้สึก" },
+      { id: 77, en: "That makes a lot of sense.", ph: "แดท เมคส์ อะ ลอท ออฟ เซนส์", th: "อันนั้นฟังดูมีเหตุผลมากเลย", cat: "ความคิดเห็นและความรู้สึก" },
+      { id: 78, en: "I'm not really sure about that.", ph: "ไอม์ นอท เรียลลี ชัวร์ อะเบาท์ แดท", th: "ฉันยังไม่ค่อยแน่ใจเรื่องนั้นเท่าไหร่", cat: "ความคิดเห็นและความรู้สึก" },
+      { id: 79, en: "What do you think about this?", ph: "วอท ดู ยู ธิงค์ อะเบาท์ ดิส", th: "คุณคิดยังไงกับเรื่องนี้?", cat: "ความคิดเห็นและความรู้สึก" },
+      { id: 80, en: "It doesn't matter to me.", ph: "อิท ดัสเซินท์ แมทเทอร์ ทู มี", th: "สำหรับฉันยังไงก็ได้ ไม่ซีเรียส", cat: "ความคิดเห็นและความรู้สึก" },
+      { id: 81, en: "I'm really looking forward to it.", ph: "ไอม์ เรียลลี ลุคกิง ฟอร์เวิร์ด ทู อิท", th: "ฉันตั้งตารอเรื่องนี้มากเลย", cat: "ความคิดเห็นและความรู้สึก" },
+      { id: 82, en: "I'm feeling a bit tired today.", ph: "ไอม์ ฟีลลิง อะ บิท ไทเอิร์ด ทูเดย์", th: "วันนี้ฉันรู้สึกเหนื่อยนิดหน่อย", cat: "ความคิดเห็นและความรู้สึก" },
+      { id: 83, en: "That's awesome news!", ph: "แดทส์ ออซัม นิวส์", th: "นั่นเป็นข่าวที่ยอดเยี่ยมมาก!", cat: "ความคิดเห็นและความรู้สึก" },
+      { id: 84, en: "I see what you mean.", ph: "ไอ ซี วอท ยู มีน", th: "ฉันเข้าใจแล้วว่าคุณหมายถึงอะไร", cat: "ความคิดเห็นและความรู้สึก" },
+      { id: 85, en: "I changed my mind.", ph: "ไอ เชนจด์ มายด์ ไมนด์", th: "ฉันเปลี่ยนใจแล้ว", cat: "ความคิดเห็นและความรู้สึก" },
+      { id: 86, en: "It's up to you.", ph: "อิทส์ อัพ ทู ยู", th: "แล้วแต่คุณเลย", cat: "ความคิดเห็นและความรู้สึก" },
+      { id: 87, en: "Better late than never.", ph: "เบทเทอร์ เลท แดน เนเวอร์", th: "มาช้าดีกว่าไม่มา", cat: "ความคิดเห็นและความรู้สึก" },
+      { id: 88, en: "I can't wait to try it.", ph: "ไอ แคนท์ เวท ทู ทрай อิท", th: "ฉันรอที่จะลองมันไม่ไหวแล้ว", cat: "ความคิดเห็นและความรู้สึก" },
+      { id: 89, en: "Honestly, I have no idea.", ph: "ออเนสท์ลี ไอ แฮฟ โน ไอเดีย", th: "พูดตามตรง ฉันไม่รู้เลยจริงๆ", cat: "ความคิดเห็นและความรู้สึก" },
+      { id: 90, en: "I'm so proud of you.", ph: "ไอม์ โซ พราวด์ ออฟ ยู", th: "ฉันภูมิใจในตัวคุณมากเลย", cat: "ความคิดเห็นและความรู้สึก" },
+
+      // 91-100: Phone, Daily Life & Farewell
+      { id: 91, en: "You're breaking up, I can't hear you.", ph: "ยัวร์ เบรคกิง อัพ ไอ แคนท์ เฮียร์ ยู", th: "เสียงคุณขาดๆ หายๆ ฉันไม่ได้ยินเลย", cat: "การคุยโทรศัพท์และบอกลา" },
+      { id: 92, en: "I'll call you right back.", ph: "ไอล์ คอล ยู ไรท์ แบค", th: "เดี๋ยวฉันโทรกลับทันทีนะ", cat: "การคุยโทรศัพท์และบอกลา" },
+      { id: 93, en: "Text me when you get home.", ph: "เท็กซ์ มี เวน ยู เกท โฮม", th: "ถึงบ้านแล้วส่งข้อความมาบอกด้วยนะ", cat: "การคุยโทรศัพท์และบอกลา" },
+      { id: 94, en: "What are your plans for tonight?", ph: "วอท อาร์ ยัวร์ แพลนส์ ฟอร์ ทูไนท์", th: "คืนนี้คุณมีแพลนจะทำอะไร?", cat: "การคุยโทรศัพท์และบอกลา" },
+      { id: 95, en: "Take your time, no rush.", ph: "เทค ยัวร์ ไทม์ โน รัช", th: "ค่อยๆ ทำนะ ไม่ต้องรีบ", cat: "การคุยโทรศัพท์และบอกลา" },
+      { id: 96, en: "I'm on my way now.", ph: "ไอม์ ออน มายด์ เวย์ นาว", th: "ฉันกำลังเดินทางไปแล้วนะ", cat: "การคุยโทรศัพท์และบอกลา" },
+      { id: 97, en: "Make yourself at home.", ph: "เมค ยัวร์เซลฟ์ แอท โฮม", th: "ทำตัวตามสบายเหมือนอยู่บ้านเลยนะ", cat: "การคุยโทรศัพท์และบอกลา" },
+      { id: 98, en: "Take care of yourself.", ph: "เทค แคร์ ออฟ ยัวร์เซลฟ์", th: "ดูแลตัวเองดีๆ นะ", cat: "การคุยโทรศัพท์และบอกลา" },
+      { id: 99, en: "It was great talking to you.", ph: "อิท วอส เกรท ทอล์กกิง ทู ยู", th: "คุยกับคุณวันนี้สนุกมากเลย", cat: "การคุยโทรศัพท์และบอกลา" },
+      { id: 100, en: "See you around soon!", ph: "ซี ยู อะราวด์ ซูน", th: "ไว้เจอกันใหม่เร็วๆ นี้นะ!", cat: "การคุยโทรศัพท์และบอกลา" }
+    ];
+    // Fix minor Cyrillic typo in sentence 88 phonetic
+    SENTENCES[87].ph = "ไอ แคนท์ เวท ทู ทราย อิท";
+
+    // =========================================================
+    // App State
+    // =========================================================
+    const STORAGE_KEY = 'shadowbot100_state_v1';
+    const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+
+    let state = {
+      mode: 'full', // 'full' | 'retry_failed'
+      queue: SENTENCES.map(s => s.id),
+      currentIdx: 0,
+      attempts: 0, // 0, 1, 2 (max 3)
+      passedIds: [],
+      failedItems: [], // { id, lastTranscript, lastScore }
+      rate: 1.0,
+      threshold: 0.75,
+      autoFlow: true,
+      soundEnabled: true,
+      showPhonetic: true,
+      showThai: true,
+      selectedVoiceURI: '',
+      audioEngine: 'auto'
+    };
+
+    let recognition = null;
+    let isListening = false;
+    let isSpeaking = false;
+    let advanceTimer = null;
+    let audioCtx = null;
+
+    // =========================================================
+    // DOM References
+    // =========================================================
+    const $ = id => document.getElementById(id);
+
+    const viewWelcome = $('viewWelcome');
+    const viewPractice = $('viewPractice');
+    const viewSummary = $('viewSummary');
+
+    const botOrb = $('botOrb');
+    const waveContainer = $('waveContainer');
+    const botStatusText = $('botStatusText');
+    const feedbackBox = $('feedbackBox');
+
+    // =========================================================
+    // Web Audio Sound Effects
+    // =========================================================
+    function playTone(type) {
+      if (!state.soundEnabled) return;
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const now = audioCtx.currentTime;
+
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === 'pass') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.exponentialRampToValueAtTime(783.99, now + 0.12);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+          osc.start(now);
+          osc.stop(now + 0.36);
+        } else if (type === 'retry') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(280, now);
+          osc.frequency.exponentialRampToValueAtTime(220, now + 0.18);
+          gain.gain.setValueAtTime(0.1, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+          osc.start(now);
+          osc.stop(now + 0.26);
+        } else if (type === 'skip') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(210, now);
+          osc.frequency.exponentialRampToValueAtTime(140, now + 0.25);
+          gain.gain.setValueAtTime(0.07, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+          osc.start(now);
+          osc.stop(now + 0.31);
+        } else if (type === 'finish') {
+          [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+            const o = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            o.type = 'sine';
+            o.connect(g);
+            g.connect(audioCtx.destination);
+            o.frequency.setValueAtTime(freq, now + i * 0.11);
+            g.gain.setValueAtTime(0.1, now + i * 0.11);
+            g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.11 + 0.45);
+            o.start(now + i * 0.11);
+            o.stop(now + i * 0.11 + 0.46);
+          });
+        }
+      } catch (e) {
+        // Audio context unavailable
+      }
+    }
+
+    // =========================================================
+    // Persistence
+    // =========================================================
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          mode: state.mode,
+          queue: state.queue,
+          currentIdx: state.currentIdx,
+          passedIds: state.passedIds,
+          failedItems: state.failedItems,
+          rate: state.rate,
+          threshold: state.threshold,
+          autoFlow: state.autoFlow,
+          soundEnabled: state.soundEnabled,
+          showPhonetic: state.showPhonetic,
+          showThai: state.showThai,
+          selectedVoiceURI: state.selectedVoiceURI,
+          audioEngine: state.audioEngine
+        }));
+      } catch (e) {}
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return false;
+        const saved = JSON.parse(raw);
+        if (saved && Array.isArray(saved.queue) && saved.queue.length > 0) {
+          state.rate = saved.rate ?? 1.0;
+          state.threshold = saved.threshold ?? 0.75;
+          state.autoFlow = saved.autoFlow ?? true;
+          state.soundEnabled = saved.soundEnabled ?? true;
+          state.showPhonetic = saved.showPhonetic ?? true;
+          state.showThai = saved.showThai ?? true;
+          state.selectedVoiceURI = saved.selectedVoiceURI ?? '';
+          state.audioEngine = saved.audioEngine ?? 'auto';
+          if (saved.currentIdx > 0 && saved.currentIdx < saved.queue.length) {
+            $('resumeBanner').classList.remove('hidden');
+            $('resumeBanner').classList.add('flex');
+            $('resumeIdxText').textContent = saved.currentIdx + 1;
+            $('resumeTotalText').textContent = saved.queue.length;
+            return saved;
+          }
+        }
+      } catch (e) {}
+      return false;
+    }
+
+    let pendingSavedSession = null;
+
+    // =========================================================
+    // Toast
+    // =========================================================
+    let toastTimeout = null;
+    function showToast(msg) {
+      const el = $('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    // =========================================================
+    // Voice / Speech Synthesis (Bot Speaks)
+    // =========================================================
+    function populateVoices() {
+      if (!('speechSynthesis' in window)) return;
+      const voices = window.speechSynthesis.getVoices() || [];
+      const enVoices = voices.filter(v => (v.lang || '').toLowerCase().startsWith('en'));
+      const sel = $('selVoice');
+      const currentVal = state.selectedVoiceURI || sel.value;
+      sel.innerHTML = '<option value="">ค่าเริ่มต้น (English)</option>';
+      enVoices.forEach(v => {
+        const opt = document.createElement('option');
+        opt.value = v.voiceURI;
+        opt.textContent = `${v.name} (${v.lang})`;
+        sel.appendChild(opt);
+      });
+      if (currentVal) sel.value = currentVal;
+    }
+
+    if ('speechSynthesis' in window) {
+      populateVoices();
+      window.speechSynthesis.onvoiceschanged = populateVoices;
+    }
+
+    let activeAudioEl = null;
+    let activeUtterance = null;
+    let speechWatchdog = null;
+
+    function stopAllSpeech() {
+      clearTimeout(advanceTimer);
+      clearTimeout(speechWatchdog);
+      if (activeAudioEl) {
+        try {
+          activeAudioEl.pause();
+          activeAudioEl.currentTime = 0;
+          activeAudioEl.src = '';
+        } catch (e) {}
+        activeAudioEl = null;
+      }
+      if ('speechSynthesis' in window) {
+        try {
+          if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+            window.speechSynthesis.cancel();
+          }
+        } catch (e) {}
+      }
+      activeUtterance = null;
+      isSpeaking = false;
+      stopListening();
+      setOrbState('idle');
+    }
+
+    function playOnlineTTS(text, rate, onEnd, onFail) {
+      try {
+        const urls = [
+          `https://translate.google.com/translate_tts?ie=UTF-8&tl=en&client=tw-ob&q=${encodeURIComponent(text)}`,
+          `https://dict.youdao.com/dictvoice?audio=${encodeURIComponent(text)}&type=2`
+        ];
+        let urlIdx = 0;
+
+        const tryNext = () => {
+          if (urlIdx >= urls.length) {
+            isSpeaking = false;
+            if (onFail) onFail();
+            return;
+          }
+          const audio = new Audio();
+          audio.preload = 'auto';
+          audio.playbackRate = Math.min(Math.max(rate || 1, 0.5), 1.5);
+          audio.volume = 1.0;
+          audio.src = urls[urlIdx++];
+          activeAudioEl = audio;
+
+          let finished = false;
+          const cleanup = () => {
+            audio.onended = null;
+            audio.onerror = null;
+            audio.onplay = null;
+          };
+
+          audio.onplay = () => {
+            isSpeaking = true;
+            setOrbState('speaking', 'บอทกำลังพูดนำ... ตั้งใจฟังนะ (เสียงออนไลน์)');
+          };
+
+          audio.onended = () => {
+            if (finished) return;
+            finished = true;
+            cleanup();
+            activeAudioEl = null;
+            isSpeaking = false;
+            setOrbState('idle', 'ตาคุณแล้ว! กดพูดตามได้เลย');
+            if (onEnd) onEnd();
+          };
+
+          audio.onerror = () => {
+            if (finished) return;
+            finished = true;
+            cleanup();
+            activeAudioEl = null;
+            tryNext();
+          };
+
+          const playPromise = audio.play();
+          if (playPromise && typeof playPromise.catch === 'function') {
+            playPromise.catch(() => {
+              if (finished) return;
+              finished = true;
+              cleanup();
+              activeAudioEl = null;
+              tryNext();
+            });
+          }
+        };
+
+        tryNext();
+      } catch (e) {
+        isSpeaking = false;
+        if (onFail) onFail();
+      }
+    }
+
+    function playLocalTTS(text, rate, onEnd, onFail) {
+      if (!('speechSynthesis' in window)) {
+        if (onFail) onFail();
+        return;
+      }
+
+      const startSpeak = () => {
+        try {
+          if (window.speechSynthesis.paused) {
+            window.speechSynthesis.resume();
+          }
+        } catch (e) {}
+
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'en-US';
+        utter.rate = Math.min(Math.max(rate || 1, 0.5), 1.5);
+        utter.pitch = 1.0;
+        utter.volume = 1.0;
+
+        const voices = window.speechSynthesis.getVoices() || [];
+        let chosen = voices.find(v => v.voiceURI === state.selectedVoiceURI);
+        if (!chosen) {
+          chosen = voices.find(v => v.lang === 'en-US') || voices.find(v => (v.lang || '').toLowerCase().startsWith('en'));
+        }
+        if (chosen) utter.voice = chosen;
+
+        // Keep global reference to prevent Chrome GC bug
+        activeUtterance = utter;
+        let started = false;
+        let ended = false;
+
+        utter.onstart = () => {
+          started = true;
+          clearTimeout(speechWatchdog);
+          isSpeaking = true;
+          setOrbState('speaking', 'บอทกำลังพูดนำ... ตั้งใจฟังนะ');
+        };
+
+        utter.onend = () => {
+          if (ended) return;
+          ended = true;
+          clearTimeout(speechWatchdog);
+          activeUtterance = null;
+          isSpeaking = false;
+          setOrbState('idle', 'ตาคุณแล้ว! กดพูดตามได้เลย');
+          if (onEnd) onEnd();
+        };
+
+        utter.onerror = () => {
+          if (ended) return;
+          ended = true;
+          clearTimeout(speechWatchdog);
+          activeUtterance = null;
+          isSpeaking = false;
+          if (onFail) onFail();
+        };
+
+        isSpeaking = true;
+        setOrbState('speaking', 'กำลังเปิดเสียงบอท...');
+
+        try {
+          window.speechSynthesis.speak(utter);
+        } catch (e) {
+          clearTimeout(speechWatchdog);
+          isSpeaking = false;
+          if (onFail) onFail();
+          return;
+        }
+
+        // Watchdog: if browser preview silently swallows speechSynthesis without firing onstart
+        clearTimeout(speechWatchdog);
+        speechWatchdog = setTimeout(() => {
+          if (!started && !ended) {
+            ended = true;
+            try { window.speechSynthesis.cancel(); } catch (e) {}
+            activeUtterance = null;
+            isSpeaking = false;
+            if (onFail) onFail();
+          }
+        }, 900);
+      };
+
+      // Chrome/Safari fix: only cancel if actually active, and wait briefly before speaking
+      if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+        try { window.speechSynthesis.cancel(); } catch (e) {}
+        setTimeout(startSpeak, 80);
+      } else {
+        startSpeak();
+      }
+    }
+
+    function speakText(text, { rate = state.rate, onEnd = null } = {}) {
+      stopListening();
+      clearTimeout(speechWatchdog);
+      if (activeAudioEl) {
+        try { activeAudioEl.pause(); activeAudioEl.src = ''; } catch (e) {}
+        activeAudioEl = null;
+      }
+
+      const handleTotalFail = () => {
+        isSpeaking = false;
+        setOrbState('idle', 'ไม่สามารถเปิดเสียงอัตโนมัติได้ — ลองกดดาวน์โหลดไฟล์ .html เปิดในเบราว์เซอร์');
+        showToast('เปิดเสียงไม่สำเร็จ ลองเปลี่ยน "โหมดเสียง" เป็นออนไลน์ หรือดาวน์โหลดไฟล์เปิดใน Chrome/Safari');
+      };
+
+      if (state.audioEngine === 'online') {
+        playOnlineTTS(text, rate, onEnd, () => {
+          playLocalTTS(text, rate, onEnd, handleTotalFail);
+        });
+      } else if (state.audioEngine === 'local') {
+        playLocalTTS(text, rate, onEnd, () => {
+          playOnlineTTS(text, rate, onEnd, handleTotalFail);
+        });
+      } else {
+        // auto: try local speechSynthesis if English voice exists, else immediate online TTS fallback
+        const voices = ('speechSynthesis' in window) ? (window.speechSynthesis.getVoices() || []) : [];
+        const hasEnVoice = voices.some(v => (v.lang || '').toLowerCase().startsWith('en'));
+        if (hasEnVoice) {
+          playLocalTTS(text, rate, onEnd, () => {
+            playOnlineTTS(text, rate, onEnd, handleTotalFail);
+          });
+        } else {
+          playOnlineTTS(text, rate, onEnd, () => {
+            playLocalTTS(text, rate, onEnd, handleTotalFail);
+          });
+        }
+      }
+    }
+
+    function downloadSelfHtml() {
+      try {
+        const docHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+        const blob = new Blob([docHtml], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'english-shadowing-bot.html';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('กำลังดาวน์โหลดไฟล์ english-shadowing-bot.html');
+      } catch (e) {
+        showToast('ไม่สามารถดาวน์โหลดไฟล์ได้ในหน้านี้');
+      }
+    }
+
+    // =========================================================
+    // Speech Recognition (User Speaks)
+    // =========================================================
+    function initRecognition() {
+      if (!SpeechRecognitionAPI) return null;
+      const rec = new SpeechRecognitionAPI();
+      rec.lang = 'en-US';
+      rec.interimResults = false;
+      rec.maxAlternatives = 3;
+
+      rec.onstart = () => {
+        isListening = true;
+        $('btnSpeakUserLabel').textContent = 'กำลังฟัง... (กดหยุด)';
+        $('btnSpeakUser').classList.remove('bg-emerald-600', 'hover:bg-emerald-700');
+        $('btnSpeakUser').classList.add('bg-rose-600', 'hover:bg-rose-700');
+        setOrbState('listening', 'กำลังฟังคุณพูด...');
+      };
+
+      rec.onresult = (event) => {
+        const result = event.results[0];
+        if (!result || result.length === 0) return;
+
+        // Pick best matching alternative
+        const target = getCurrentSentence();
+        let bestTranscript = result[0].transcript;
+        let bestScore = -1;
+
+        for (let i = 0; i < result.length; i++) {
+          const alt = result[i].transcript;
+          const sc = computeSimilarity(target.en, alt).score;
+          if (sc > bestScore) {
+            bestScore = sc;
+            bestTranscript = alt;
+          }
+        }
+        evaluateAttempt(bestTranscript);
+      };
+
+      rec.onerror = (event) => {
+        isListening = false;
+        resetMicButton();
+        if (event.error === 'no-speech') {
+          setOrbState('idle', 'ไม่ได้ยินเสียง กดพูดตามอีกครั้งนะ');
+          showToast('ไม่ได้ยินเสียง ลองพูดใกล้ไมค์ขึ้นอีกนิด');
+        } else if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+          setOrbState('idle', 'ไมค์ถูกบล็อก ใช้ช่องพิมพ์ด้านล่างได้นะ');
+          showToast('กรุณาอนุญาตการใช้ไมโครโฟน หรือใช้ช่องพิมพ์ทดสอบ');
+        } else if (event.error !== 'aborted') {
+          setOrbState('idle', 'ลองกดพูดตามอีกครั้งได้เลย');
+        }
+      };
+
+      rec.onend = () => {
+        isListening = false;
+        resetMicButton();
+        if (!isSpeaking && botOrb.classList.contains('pulse-listening')) {
+          setOrbState('idle', 'กดพูดตามอีกครั้งได้');
+        }
+      };
+
+      return rec;
+    }
+
+    function resetMicButton() {
+      $('btnSpeakUserLabel').textContent = 'กดพูดตาม';
+      $('btnSpeakUser').classList.remove('bg-rose-600', 'hover:bg-rose-700');
+      $('btnSpeakUser').classList.add('bg-emerald-600', 'hover:bg-emerald-700');
+    }
+
+    function startListening() {
+      if (isSpeaking) {
+        try { window.speechSynthesis.cancel(); } catch (e) {}
+        isSpeaking = false;
+      }
+      if (!SpeechRecognitionAPI) {
+        showToast('เบราว์เซอร์นี้ไม่รองรับไมค์ ใช้ช่องพิมพ์คำตอบด้านล่างได้ครับ');
+        $('manualInput').focus();
+        return;
+      }
+      if (isListening) {
+        stopListening();
+        return;
+      }
+      if (!recognition) recognition = initRecognition();
+      try {
+        recognition.start();
+      } catch (e) {
+        // Restart cleanly if already started
+        try { recognition.abort(); } catch (_) {}
+      }
+    }
+
+    function stopListening() {
+      if (recognition && isListening) {
+        try { recognition.stop(); } catch (e) {}
+      }
+      isListening = false;
+      resetMicButton();
+    }
+
+    // =========================================================
+    // Orb Visual State
+    // =========================================================
+    function setOrbState(mode, statusMsg) {
+      botOrb.classList.remove('pulse-speaking', 'pulse-listening', 'from-indigo-500', 'to-violet-600', 'from-emerald-500', 'to-teal-600', 'from-rose-500', 'to-orange-500');
+      waveContainer.classList.remove('animating');
+
+      if (mode === 'speaking') {
+        botOrb.classList.add('pulse-speaking', 'from-indigo-500', 'to-violet-600');
+        waveContainer.classList.add('animating');
+        botStatusText.className = 'rounded-full bg-indigo-50 px-3.5 py-1 text-xs font-bold text-indigo-700 sm:text-sm';
+      } else if (mode === 'listening') {
+        botOrb.classList.add('pulse-listening', 'from-emerald-500', 'to-teal-600');
+        waveContainer.classList.add('animating');
+        botStatusText.className = 'rounded-full bg-emerald-50 px-3.5 py-1 text-xs font-bold text-emerald-700 sm:text-sm';
+      } else if (mode === 'pass') {
+        botOrb.classList.add('from-emerald-500', 'to-teal-600');
+        botStatusText.className = 'rounded-full bg-emerald-100 px-3.5 py-1 text-xs font-bold text-emerald-800 sm:text-sm';
+      } else if (mode === 'retry') {
+        botOrb.classList.add('from-rose-500', 'to-orange-500');
+        botStatusText.className = 'rounded-full bg-rose-50 px-3.5 py-1 text-xs font-bold text-rose-700 sm:text-sm';
+      } else {
+        botOrb.classList.add('from-indigo-500', 'to-violet-600');
+        botStatusText.className = 'rounded-full bg-slate-100 px-3.5 py-1 text-xs font-bold text-slate-700 sm:text-sm';
+      }
+
+      if (statusMsg) botStatusText.textContent = statusMsg;
+    }
+
+    // =========================================================
+    // Text Normalization & Accuracy Scoring
+    // =========================================================
+    const CONTRACTIONS = {
+      "i'm": "i am",
+      "im": "i am",
+      "you're": "you are",
+      "youre": "you are",
+      "we're": "we are",
+      "they're": "they are",
+      "he's": "he is",
+      "she's": "she is",
+      "it's": "it is",
+      "that's": "that is",
+      "what's": "what is",
+      "where's": "where is",
+      "who's": "who is",
+      "how's": "how is",
+      "i'll": "i will",
+      "you'll": "you will",
+      "we'll": "we will",
+      "i'd": "i would",
+      "i've": "i have",
+      "don't": "do not",
+      "dont": "do not",
+      "doesn't": "does not",
+      "doesnt": "does not",
+      "didn't": "did not",
+      "didnt": "did not",
+      "can't": "cannot",
+      "cant": "cannot",
+      "won't": "will not",
+      "isn't": "is not",
+      "aren't": "are not",
+      "let's": "let us",
+      "wi-fi": "wifi"
+    };
+
+    function normalizeTokens(text) {
+      let clean = (text || '')
+        .toLowerCase()
+        .replace(/[’‘]/g, "'")
+        .replace(/[^\w\s'-]/g, ' ')
+        .trim();
+
+      let words = clean.split(/\s+/).filter(Boolean);
+      let expanded = [];
+      for (const w of words) {
+        if (CONTRACTIONS[w]) {
+          expanded.push(...CONTRACTIONS[w].split(' '));
+        } else {
+          expanded.push(w.replace(/[-']/g, ''));
+        }
+      }
+      return expanded.filter(Boolean);
+    }
+
+    function levenshtein(a, b) {
+      const m = a.length, n = b.length;
+      if (m === 0) return n;
+      if (n === 0) return m;
+      const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+      for (let i = 0; i <= m; i++) dp[i][0] = i;
+      for (let j = 0; j <= n; j++) dp[0][j] = j;
+      for (let i = 1; i <= m; i++) {
+        for (let j = 1; j <= n; j++) {
+          const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+          dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+        }
+      }
+      return dp[m][n];
+    }
+
+    function computeSimilarity(targetEn, spoken) {
+      const tWords = normalizeTokens(targetEn);
+      const sWords = normalizeTokens(spoken);
+      if (tWords.length === 0) return { score: 0, matchedFlags: [] };
+
+      const usedSpoken = new Array(sWords.length).fill(false);
+      const matchedFlags = tWords.map(tw => {
+        // Exact match first
+        let idx = sWords.findIndex((sw, i) => !usedSpoken[i] && sw === tw);
+        if (idx === -1) {
+          // Fuzzy match for small STT hiccups
+          idx = sWords.findIndex((sw, i) => {
+            if (usedSpoken[i]) return false;
+            const maxLen = Math.max(tw.length, sw.length);
+            if (maxLen <= 3) return false;
+            return levenshtein(tw, sw) / maxLen <= 0.34;
+          });
+        }
+        if (idx !== -1) {
+          usedSpoken[idx] = true;
+          return true;
+        }
+        return false;
+      });
+
+      const matches = matchedFlags.filter(Boolean).length;
+      const score = matches / tWords.length;
+      return { score, tWords, matchedFlags };
+    }
+
+    // =========================================================
+    // Core Shadowing Flow
+    // =========================================================
+    function getCurrentSentence() {
+      const id = state.queue[state.currentIdx];
+      return SENTENCES.find(s => s.id === id) || SENTENCES[0];
+    }
+
+    function showView(name) {
+      viewWelcome.classList.toggle('hidden', name !== 'welcome');
+      viewPractice.classList.toggle('hidden', name !== 'practice');
+      viewSummary.classList.toggle('hidden', name !== 'summary');
+    }
+
+    function startSession(mode = 'full', customQueue = null, startIndex = 0) {
+      stopAllSpeech();
+      state.mode = mode;
+      state.queue = customQueue ? [...customQueue] : SENTENCES.map(s => s.id);
+      state.currentIdx = startIndex;
+      state.attempts = 0;
+      if (startIndex === 0) {
+        state.passedIds = [];
+        state.failedItems = [];
+      }
+      saveState();
+      showView('practice');
+      renderCurrentSentence(true);
+    }
+
+    function renderAttemptDots() {
+      const container = $('attemptDots');
+      container.innerHTML = '';
+      for (let i = 0; i < 3; i++) {
+        const dot = document.createElement('span');
+        if (i < state.attempts) {
+          dot.className = 'h-3 w-3 rounded-full bg-rose-500 ring-2 ring-rose-100';
+        } else if (i === state.attempts) {
+          dot.className = 'h-3 w-3 rounded-full bg-indigo-500 ring-2 ring-indigo-100';
+        } else {
+          dot.className = 'h-3 w-3 rounded-full bg-slate-200';
+        }
+        container.appendChild(dot);
+      }
+      const displayAttempt = Math.min(state.attempts + 1, 3);
+      $('attemptLabel').textContent = `ครั้งที่ ${displayAttempt} / 3`;
+    }
+
+    function renderCurrentSentence(autoSpeak = false) {
+      if (state.currentIdx >= state.queue.length) {
+        finishSession();
+        return;
+      }
+
+      const item = getCurrentSentence();
+      const total = state.queue.length;
+      const pct = Math.round(((state.currentIdx + 1) / total) * 100);
+
+      $('sessionModeBadge').textContent = state.mode === 'retry_failed' ? 'โหมดฝึกซ้ำประโยคที่พลาด' : '100 ประโยคหลัก';
+      $('sessionModeBadge').className = state.mode === 'retry_failed'
+        ? 'rounded-lg bg-rose-100 px-2.5 py-0.5 text-xs font-bold text-rose-700'
+        : 'rounded-lg bg-indigo-100 px-2.5 py-0.5 text-xs font-bold text-indigo-700';
+
+      $('progressText').textContent = `ประโยคที่ ${state.currentIdx + 1} / ${total}`;
+      $('progressBar').style.width = `${pct}%`;
+      $('statPassed').textContent = state.passedIds.length;
+      $('statFailed').textContent = state.failedItems.length;
+
+      $('sentenceCategory').textContent = `หมวด: ${item.cat}`;
+      $('sentenceNumber').textContent = `SENTENCE #${item.id}`;
+      $('sentenceEn').textContent = item.en;
+      $('sentencePhonetic').textContent = item.ph;
+      $('sentencePhonetic').classList.toggle('hidden', !state.showPhonetic);
+      $('sentenceTh').textContent = item.th;
+      $('sentenceTh').classList.toggle('hidden', !state.showThai);
+
+      renderAttemptDots();
+      feedbackBox.classList.add('hidden');
+      $('manualInput').value = '';
+
+      // Next preview
+      if (state.currentIdx + 1 < total) {
+        const nextItem = SENTENCES.find(s => s.id === state.queue[state.currentIdx + 1]);
+        $('nextPreviewText').textContent = nextItem ? `#${nextItem.id} ${nextItem.en}` : '-';
+      } else {
+        $('nextPreviewText').textContent = 'ประโยคสุดท้ายแล้ว!';
+      }
+
+      if (autoSpeak) {
+        speakText(item.en, {
+          onEnd: () => {
+            if (state.autoFlow && SpeechRecognitionAPI) {
+              setTimeout(() => {
+                if (!viewPractice.classList.contains('hidden') && !isSpeaking && !isListening) {
+                  startListening();
+                }
+              }, 350);
+            }
+          }
+        });
+      } else {
+        setOrbState('idle', 'กด "ให้บอทพูดนำ" เพื่อเริ่มฟัง');
+      }
+    }
+
+    function showFeedback(isPass, score, transcript, tWords, matchedFlags, message) {
+      feedbackBox.classList.remove('hidden', 'border-emerald-200', 'bg-emerald-50', 'border-rose-200', 'bg-rose-50', 'border-amber-200', 'bg-amber-50');
+      const title = $('feedbackTitle');
+      const badge = $('feedbackScore');
+      const pct = Math.round(score * 100);
+
+      if (isPass) {
+        feedbackBox.classList.add('border-emerald-200', 'bg-emerald-50');
+        title.className = 'font-bold text-emerald-800';
+        badge.className = 'rounded-lg bg-emerald-200/80 px-2 py-0.5 text-xs font-bold text-emerald-900';
+      } else {
+        feedbackBox.classList.add('border-rose-200', 'bg-rose-50');
+        title.className = 'font-bold text-rose-800';
+        badge.className = 'rounded-lg bg-rose-200/80 px-2 py-0.5 text-xs font-bold text-rose-900';
+      }
+
+      title.textContent = message;
+      badge.textContent = `ความตรง ${pct}%`;
+      $('heardText').textContent = transcript ? `"${transcript}"` : '(ไม่มีข้อความ)';
+
+      const diff = $('wordDiff');
+      diff.innerHTML = '';
+      tWords.forEach((word, i) => {
+        const span = document.createElement('span');
+        span.textContent = word;
+        if (matchedFlags[i]) {
+          span.className = 'word-chip bg-emerald-100 text-emerald-800';
+        } else {
+          span.className = 'word-chip bg-rose-100 text-rose-800 line-through decoration-rose-400';
+        }
+        diff.appendChild(span);
+      });
+    }
+
+    function evaluateAttempt(transcript) {
+      clearTimeout(advanceTimer);
+      stopListening();
+
+      const item = getCurrentSentence();
+      const result = computeSimilarity(item.en, transcript);
+      const passed = result.score >= state.threshold;
+
+      if (passed) {
+        playTone('pass');
+        if (!state.passedIds.includes(item.id)) {
+          state.passedIds.push(item.id);
+        }
+        showFeedback(true, result.score, transcript, result.tWords, result.matchedFlags, 'ยอดเยี่ยม! พูดถูกต้องแล้ว กำลังไปประโยคถัดไป...');
+        setOrbState('pass', 'ผ่านแล้ว! กำลังเลื่อนไปประโยคถัดไป...');
+        saveState();
+
+        advanceTimer = setTimeout(() => {
+          state.currentIdx += 1;
+          state.attempts = 0;
+          saveState();
+          renderCurrentSentence(true);
+        }, 1250);
+      } else {
+        state.attempts += 1;
+        renderAttemptDots();
+
+        if (state.attempts >= 3) {
+          playTone('skip');
+          // Mark as failed 3 times
+          if (!state.failedItems.some(f => f.id === item.id)) {
+            state.failedItems.push({
+              id: item.id,
+              lastTranscript: transcript,
+              lastScore: Math.round(result.score * 100)
+            });
+          }
+          showFeedback(
+            false,
+            result.score,
+            transcript,
+            result.tWords,
+            result.matchedFlags,
+            'พูดไม่ถูกครบ 3 ครั้งแล้ว — บันทึกไว้ในสรุป และกำลังเลื่อนข้าม...'
+          );
+          setOrbState('retry', 'ครบ 3 ครั้งแล้ว เลื่อนไปประโยคถัดไป...');
+          saveState();
+
+          advanceTimer = setTimeout(() => {
+            state.currentIdx += 1;
+            state.attempts = 0;
+            saveState();
+            renderCurrentSentence(true);
+          }, 1800);
+        } else {
+          playTone('retry');
+          const remain = 3 - state.attempts;
+          showFeedback(
+            false,
+            result.score,
+            transcript,
+            result.tWords,
+            result.matchedFlags,
+            `ยังไม่ตรง ลองพูดซ้ำอีกครั้งนะ (เหลือโอกาสอีก ${remain} ครั้ง)`
+          );
+          setOrbState('retry', `ลองอีกครั้งนะ! บอทจะพูดนำให้อีกรอบ`);
+
+          advanceTimer = setTimeout(() => {
+            // Speak slightly slower on retry so user catches missed words
+            const retryRate = Math.max(0.65, state.rate - 0.1);
+            speakText(item.en, {
+              rate: retryRate,
+              onEnd: () => {
+                if (state.autoFlow && SpeechRecognitionAPI) {
+                  setTimeout(() => {
+                    if (!viewPractice.classList.contains('hidden') && !isSpeaking && !isListening) {
+                      startListening();
+                    }
+                  }, 350);
+                }
+              }
+            });
+          }, 950);
+        }
+      }
+    }
+
+    function skipCurrentManually() {
+      stopAllSpeech();
+      const item = getCurrentSentence();
+      // Record as skipped/failed so it appears in summary for review
+      if (!state.failedItems.some(f => f.id === item.id) && !state.passedIds.includes(item.id)) {
+        state.failedItems.push({
+          id: item.id,
+          lastTranscript: '(กดข้ามเอง)',
+          lastScore: 0
+        });
+      }
+      state.currentIdx += 1;
+      state.attempts = 0;
+      saveState();
+      renderCurrentSentence(true);
+    }
+
+    // =========================================================
+    // Summary Screen
+    // =========================================================
+    function finishSession() {
+      stopAllSpeech();
+      playTone('finish');
+      showView('summary');
+
+      const passedCount = state.passedIds.length;
+      const failedCount = state.failedItems.length;
+      const totalAttempted = passedCount + failedCount;
+      const accuracy = totalAttempted > 0 ? Math.round((passedCount / totalAttempted) * 100) : 0;
+
+      $('sumPassed').textContent = passedCount;
+      $('sumFailed3x').textContent = failedCount;
+      $('sumAccuracy').textContent = `${accuracy}%`;
+
+      if (failedCount === 0 && passedCount > 0) {
+        $('summaryHeadline').textContent = 'สุดยอดมาก! คุณพูดผ่านครบทุกประโยค 🎉';
+        $('summarySubtext').textContent = 'ไม่มีประโยคที่ต้องเลื่อนผ่านเลย เก่งมากๆ';
+      } else if (failedCount > 0) {
+        $('summaryHeadline').textContent = `ฝึกครบแล้ว! มี ${failedCount} ประโยคที่ควรทบทวน`;
+        $('summarySubtext').textContent = 'รายการด้านล่างคือประโยคที่พูดไม่ถูกครบ 3 ครั้งและถูกเลื่อนผ่าน';
+      } else {
+        $('summaryHeadline').textContent = 'สรุปผลการฝึก Shadowing';
+        $('summarySubtext').textContent = 'คุณยังไม่ได้ฝึกประโยคในรอบนี้';
+      }
+
+      const container = $('failedListContainer');
+      container.innerHTML = '';
+
+      if (failedCount === 0) {
+        container.innerHTML = `
+          <div class="rounded-2xl border border-emerald-200 bg-emerald-50 p-6 text-center text-sm font-medium text-emerald-800">
+            ไม่มีประโยคที่พลาดครบ 3 ครั้ง 🎉
+          </div>`;
+        $('btnRetryFailed').classList.add('hidden');
+      } else {
+        $('btnRetryFailed').classList.remove('hidden');
+        state.failedItems.forEach(entry => {
+          const item = SENTENCES.find(s => s.id === entry.id);
+          if (!item) return;
+
+          const card = document.createElement('div');
+          card.className = 'flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-rose-100 bg-rose-50/50 p-4';
+          card.innerHTML = `
+            <div class="min-w-0 flex-1">
+              <div class="mb-0.5 flex flex-wrap items-center gap-2">
+                <span class="rounded-md bg-rose-200/80 px-1.5 py-0.5 text-[11px] font-bold text-rose-900">#${item.id}</span>
+                <span class="text-xs font-medium text-slate-500">${item.cat}</span>
+                <span class="text-xs font-semibold text-rose-600">ตรงล่าสุด ${entry.lastScore}%</span>
+              </div>
+              <div class="text-base font-bold text-slate-900">${item.en}</div>
+              <div class="text-xs font-medium text-indigo-600">${item.ph}</div>
+              <div class="text-xs text-slate-500">${item.th}</div>
+              <div class="mt-1 text-[11px] text-slate-400">ได้ยินล่าสุด: ${escapeHtml(entry.lastTranscript || '-')}</div>
+            </div>
+            <button type="button" data-speak="${item.id}" class="btn-sum-speak inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-indigo-200 bg-white px-3 py-2 text-xs font-bold text-indigo-700 shadow-sm hover:bg-indigo-50">
+              <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.636a9 9 0 010 12.728M16.463 8.288a5.25 5.25 0 010 7.424M6.75 8.25l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75z" />
+              </svg>
+              ฟังเสียง
+            </button>
+          `;
+          container.appendChild(card);
+        });
+
+        container.querySelectorAll('.btn-sum-speak').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = Number(btn.getAttribute('data-speak'));
+            const s = SENTENCES.find(x => x.id === id);
+            if (s) speakText(s.en);
+          });
+        });
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function copySummaryText() {
+      if (state.failedItems.length === 0) {
+        showToast('ไม่มีประโยคที่พลาดให้คัดลอกครับ 🎉');
+        return;
+      }
+      const lines = ['รายการประโยคที่ต้องกลับไปฝึกซ้ำ (ShadowBot 100):', ''];
+      state.failedItems.forEach(entry => {
+        const s = SENTENCES.find(x => x.id === entry.id);
+        if (s) {
+          lines.push(`#${s.id} ${s.en} (${s.th}) — คำอ่าน: ${s.ph}`);
+        }
+      });
+      const text = lines.join('\n');
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          showToast('คัดลอกรายการไว้ทบทวนแล้ว!');
+        }).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('คัดลอกรายการไว้ทบทวนแล้ว!');
+      } catch (e) {
+        showToast('ไม่สามารถคัดลอกได้');
+      }
+      document.body.removeChild(ta);
+    }
+
+    // =========================================================
+    // Browse All 100 Sentences Modal
+    // =========================================================
+    function initCategoryFilter() {
+      const cats = [...new Set(SENTENCES.map(s => s.cat))];
+      const sel = $('filterCategory');
+      cats.forEach(c => {
+        const opt = document.createElement('option');
+        opt.value = c;
+        opt.textContent = c;
+        sel.appendChild(opt);
+      });
+    }
+
+    function renderBrowseList() {
+      const q = $('searchSentence').value.trim().toLowerCase();
+      const cat = $('filterCategory').value;
+      const container = $('allSentencesContainer');
+      container.innerHTML = '';
+
+      const filtered = SENTENCES.filter(s => {
+        const matchCat = cat === 'all' || s.cat === cat;
+        const matchQ = !q || s.en.toLowerCase().includes(q) || s.th.toLowerCase().includes(q) || String(s.id) === q;
+        return matchCat && matchQ;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = '<div class="py-8 text-center text-sm text-slate-400">ไม่พบประโยคที่ค้นหา</div>';
+        return;
+      }
+
+      filtered.forEach(s => {
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between gap-3 rounded-2xl border border-slate-100 bg-slate-50/70 px-4 py-2.5 transition hover:border-indigo-200 hover:bg-indigo-50/40';
+        row.innerHTML = `
+          <div class="min-w-0 flex-1 cursor-pointer jump-row" data-id="${s.id}">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold text-indigo-600">#${s.id}</span>
+              <span class="truncate text-sm font-bold text-slate-900">${s.en}</span>
+            </div>
+            <div class="truncate text-xs text-slate-500">${s.th}</div>
+          </div>
+          <button type="button" data-listen="${s.id}" class="btn-list-speak shrink-0 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-600 hover:border-indigo-300 hover:text-indigo-700">
+            ฟัง
+          </button>
+        `;
+        container.appendChild(row);
+      });
+
+      container.querySelectorAll('.btn-list-speak').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const s = SENTENCES.find(x => x.id === Number(btn.getAttribute('data-listen')));
+          if (s) speakText(s.en);
+        });
+      });
+
+      container.querySelectorAll('.jump-row').forEach(el => {
+        el.addEventListener('click', () => {
+          const targetId = Number(el.getAttribute('data-id'));
+          $('modalList').classList.add('hidden');
+          $('modalList').classList.remove('flex');
+          if (viewPractice.classList.contains('hidden')) {
+            startSession('full', SENTENCES.map(s => s.id), targetId - 1);
+          } else {
+            const idx = state.queue.indexOf(targetId);
+            if (idx !== -1) {
+              state.currentIdx = idx;
+              state.attempts = 0;
+              renderCurrentSentence(true);
+            } else {
+              startSession('full', SENTENCES.map(s => s.id), targetId - 1);
+            }
+          }
+        });
+      });
+    }
+
+    // =========================================================
+    // Sync UI Controls
+    // =========================================================
+    function syncSettingsUI() {
+      $('selThreshold').value = String(state.threshold);
+      $('selAudioEngine').value = state.audioEngine;
+      $('selAudioEngineQuick').value = state.audioEngine;
+      $('chkAutoFlow').checked = state.autoFlow;
+      $('chkShowPhonetic').checked = state.showPhonetic;
+      $('chkShowThai').checked = state.showThai;
+      $('iconSoundOn').classList.toggle('hidden', !state.soundEnabled);
+      $('iconSoundOff').classList.toggle('hidden', state.soundEnabled);
+      document.querySelectorAll('.speed-pill').forEach(p => {
+        const active = Number(p.dataset.rate) === state.rate;
+        p.className = active
+          ? 'speed-pill rounded-lg bg-indigo-600 px-2 py-1 font-semibold text-white'
+          : 'speed-pill rounded-lg px-2 py-1 font-semibold text-slate-600 hover:bg-white';
+      });
+    }
+
+    // =========================================================
+    // Event Listeners
+    // =========================================================
+    $('btnStartFull').addEventListener('click', () => startSession('full'));
+
+    $('btnResume').addEventListener('click', () => {
+      if (pendingSavedSession) {
+        state.mode = pendingSavedSession.mode || 'full';
+        state.queue = pendingSavedSession.queue;
+        state.currentIdx = pendingSavedSession.currentIdx;
+        state.passedIds = pendingSavedSession.passedIds || [];
+        state.failedItems = pendingSavedSession.failedItems || [];
+        state.attempts = 0;
+        showView('practice');
+        renderCurrentSentence(true);
+      }
+    });
+
+    $('btnListenBot').addEventListener('click', () => {
+      const item = getCurrentSentence();
+      speakText(item.en);
+    });
+
+    $('btnSpeakUser').addEventListener('click', () => startListening());
+    $('btnSkip').addEventListener('click', () => skipCurrentManually());
+    $('btnEndEarly').addEventListener('click', () => finishSession());
+
+    $('btnRetryFailed').addEventListener('click', () => {
+      const ids = state.failedItems.map(f => f.id);
+      if (ids.length === 0) return;
+      startSession('retry_failed', ids, 0);
+    });
+
+    $('btnRestartAll').addEventListener('click', () => startSession('full'));
+    $('btnCopySummary').addEventListener('click', () => copySummaryText());
+
+    $('manualForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const val = $('manualInput').value.trim();
+      if (!val) return;
+      evaluateAttempt(val);
+    });
+
+    document.querySelectorAll('.speed-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.rate = Number(btn.dataset.rate);
+        syncSettingsUI();
+        saveState();
+        showToast(`ปรับความเร็วเสียงเป็น ${state.rate}x`);
+      });
+    });
+
+    $('chkAutoFlow').addEventListener('change', (e) => {
+      state.autoFlow = e.target.checked;
+      saveState();
+    });
+
+    $('btnSoundToggle').addEventListener('click', () => {
+      state.soundEnabled = !state.soundEnabled;
+      syncSettingsUI();
+      saveState();
+      showToast(state.soundEnabled ? 'เปิดเสียงเอฟเฟกต์แล้ว' : 'ปิดเสียงเอฟเฟกต์แล้ว');
+    });
+
+    // Settings Modal
+    $('btnSettings').addEventListener('click', () => {
+      populateVoices();
+      $('modalSettings').classList.remove('hidden');
+      $('modalSettings').classList.add('flex');
+    });
+    $('btnCloseSettings').addEventListener('click', () => {
+      $('modalSettings').classList.add('hidden');
+      $('modalSettings').classList.remove('flex');
+    });
+    $('selThreshold').addEventListener('change', (e) => {
+      state.threshold = Number(e.target.value);
+      saveState();
+    });
+    $('selVoice').addEventListener('change', (e) => {
+      state.selectedVoiceURI = e.target.value;
+      saveState();
+    });
+    $('chkShowPhonetic').addEventListener('change', (e) => {
+      state.showPhonetic = e.target.checked;
+      $('sentencePhonetic').classList.toggle('hidden', !state.showPhonetic);
+      saveState();
+    });
+    $('chkShowThai').addEventListener('change', (e) => {
+      state.showThai = e.target.checked;
+      $('sentenceTh').classList.toggle('hidden', !state.showThai);
+      saveState();
+    });
+    $('btnTestVoice').addEventListener('click', () => {
+      speakText("Hello! Let's practice English shadowing together.");
+    });
+    $('btnQuickTestSound').addEventListener('click', () => {
+      speakText("Hello! How are you doing today?");
+    });
+    $('btnDownloadApp').addEventListener('click', downloadSelfHtml);
+    $('btnDownloadFromSettings').addEventListener('click', downloadSelfHtml);
+    $('selAudioEngine').addEventListener('change', (e) => {
+      state.audioEngine = e.target.value;
+      $('selAudioEngineQuick').value = state.audioEngine;
+      saveState();
+      showToast('เปลี่ยนโหมดเสียงแล้ว ลองกดทดสอบเสียงได้เลย');
+    });
+    $('selAudioEngineQuick').addEventListener('change', (e) => {
+      state.audioEngine = e.target.value;
+      $('selAudioEngine').value = state.audioEngine;
+      saveState();
+      showToast('เปลี่ยนโหมดเสียงเป็น: ' + (e.target.value === 'online' ? 'เสียงออนไลน์' : e.target.value === 'local' ? 'เสียงเครื่อง' : 'อัตโนมัติ'));
+    });
+
+    // Browse List Modal
+    $('btnBrowseList').addEventListener('click', () => {
+      renderBrowseList();
+      $('modalList').classList.remove('hidden');
+      $('modalList').classList.add('flex');
+    });
+    $('btnCloseList').addEventListener('click', () => {
+      $('modalList').classList.add('hidden');
+      $('modalList').classList.remove('flex');
+    });
+    $('searchSentence').addEventListener('input', renderBrowseList);
+    $('filterCategory').addEventListener('change', renderBrowseList);
+
+    // Reset Confirm Modal
+    $('btnResetSession').addEventListener('click', () => {
+      $('modalConfirm').classList.remove('hidden');
+      $('modalConfirm').classList.add('flex');
+    });
+    $('btnConfirmCancel').addEventListener('click', () => {
+      $('modalConfirm').classList.add('hidden');
+      $('modalConfirm').classList.remove('flex');
+    });
+    $('btnConfirmOk').addEventListener('click', () => {
+      $('modalConfirm').classList.add('hidden');
+      $('modalConfirm').classList.remove('flex');
+      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+      pendingSavedSession = null;
+      $('resumeBanner').classList.add('hidden');
+      $('resumeBanner').classList.remove('flex');
+      startSession('full');
+    });
+
+    // Close modals on backdrop click
+    ['modalSettings', 'modalList', 'modalConfirm'].forEach(id => {
+      $(id).addEventListener('click', (e) => {
+        if (e.target === $(id)) {
+          $(id).classList.add('hidden');
+          $(id).classList.remove('flex');
+        }
+      });
+    });
+
+    // =========================================================
+    // Init
+    // =========================================================
+    if (!SpeechRecognitionAPI) {
+      $('micNotice').classList.remove('hidden');
+    }
+    initCategoryFilter();
+    pendingSavedSession = loadState();
+    syncSettingsUI();
+  </script>
+</body>
+</html>
